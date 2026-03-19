@@ -13,6 +13,9 @@ RADIUS_OF_CURVATURE = FOCAL_LENGTH * (INDEX - 1)
 THICKNESS = 0.5  # [mm]
 LDA = 0.299792  # [mm], (1 THz)
 
+OUTPUT_PNG="lens.png"
+OUTPUT_DXF="lens_profile.dxf"
+
 parser = argparse.ArgumentParser(
     formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     description="Fresnel lens profile generator",
@@ -30,6 +33,12 @@ parser.add_argument("-t", type=float, default=THICKNESS,
                     help="Lens center thickness in mm")
 parser.add_argument("-lda", type=float, default=LDA,
                     help="Wavelength in mm")
+parser.add_argument("-op", "--png-file", type=str, default=OUTPUT_PNG,
+                    metavar="FILE",
+                    help="Path of generated profile preview")
+parser.add_argument("-od", "--dxf-file", type=str, default=OUTPUT_DXF,
+                    metavar="FILE",
+                    help="Path of generated DXF output")
 opts = parser.parse_args()
 
 
@@ -57,7 +66,7 @@ def plot_lens_profile(radius, y, diameter):
     for pos in ["top", "right", "left", "bottom"]:
         ax.spines[pos].set_visible(False)
     ax.set(xticks=[], yticks=[], xticklabels=[], yticklabels=[])
-    fig.savefig("lens.png", dpi=320)
+    fig.savefig(opts.png_file, dpi=320)
     plt.show()
 
 
@@ -84,10 +93,10 @@ def save_lens_profile(radius, y, indices):
     doc.header["$INSUNITS"] = 4
 
     # Save the DXF document to a file
-    doc.saveas("lens_profile.dxf")
+    doc.saveas(opts.dxf_file)
 
 
 if __name__ == "__main__":
     radius, y, indices = compute_lens_profile()
-    plot_lens_profile(radius, y, opts.d)
-    save_lens_profile(radius, y, indices)
+    if opts.png_file: plot_lens_profile(radius, y, opts.d)
+    if opts.dxf_file: save_lens_profile(radius, y, indices)
